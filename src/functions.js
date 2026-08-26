@@ -34,4 +34,16 @@ const makeReport = inngest.createFunction(
   }
 );
 
-module.exports = { functions: [sayHello, makeReport] };
+const heartbeat = inngest.createFunction(
+  { id: 'heartbeat', triggers: { cron: '* * * * *' } },
+  async () => {
+    const all = [...reports.values()];
+    const pending = all.filter(r => r.status === 'pending').length;
+    const done = all.filter(r => r.status === 'done').length;
+    const failed = all.filter(r => r.status === 'failed').length;
+    console.log(`[heartbeat] pending=${pending} done=${done} failed=${failed}`);
+    return { pending, done, failed };
+  }
+);
+
+module.exports = { functions: [sayHello, makeReport, heartbeat] };
